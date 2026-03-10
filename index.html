@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimulaTasas - Compara Tasas TNAs</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="aurora-bg">
+        <div class="orb"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>SimulaTasas</h1>
+            <p class="subtitle">Compara diferentes tasas TNA y simula tus inversiones</p>
+        </header>
+
+        <div class="disclaimer">
+            <div class="disclaimer-header">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                </svg>
+                Aviso Importante
+            </div>
+            <p class="disclaimer-text">
+                Esta herramienta es únicamente informativa y no constituye asesoramiento financiero. 
+                Los resultados son estimaciones basadas en interés simple y pueden contener errores. 
+                No tomes decisiones de inversión basándote exclusivamente en estos cálculos. 
+                Verifica siempre los datos con fuentes oficiales.
+            </p>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Tipo de Cálculo</h2>
+            <div class="calc-type-selector">
+                <button class="calc-type-btn active" data-type="forward" onclick="setCalcType('forward')">
+                    <span>Inversión → Final</span>
+                    <small>Cuánto ganas con tu plata</small>
+                </button>
+                <button class="calc-type-btn" data-type="reverse" onclick="setCalcType('reverse')">
+                    <span>Objetivo → Inicial</span>
+                    <small>Cuánto tenés que invertir</small>
+                </button>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Parámetros</h2>
+            
+            <div class="input-row">
+                <div class="input-group">
+                    <label id="amount-label" for="amount">Monto Inicial</label>
+                    <div class="currency-input">
+                        <input type="number" id="amount" placeholder="100000" min="0" step="1000">
+                    </div>
+                </div>
+                <div class="input-group">
+                    <span class="time-label">Plazo</span>
+                    <div class="plazo-row">
+                        <input type="number" id="period" placeholder="12" min="1" max="1200" value="12">
+                        <select id="period-unit">
+                            <option value="days">Días</option>
+                            <option value="months" selected>Meses</option>
+                            <option value="years">Años</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-group" id="target-group" style="display: none;">
+                <label for="target">Monto Objetivo</label>
+                <div class="currency-input">
+                    <input type="number" id="target" placeholder="120000" min="0" step="1000">
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2 class="card-title">Tasas TNA</h2>
+            <div class="tna-list" id="tna-list">
+                <div class="tna-item">
+                    <span class="tna-label">TNA 1</span>
+                    <div class="percent-input">
+                        <input type="number" class="tna-input" placeholder="45.5" min="0" max="100" step="0.01">
+                    </div>
+                    <button class="btn btn-danger" onclick="removeTna(this)" title="Eliminar">✕</button>
+                </div>
+                <div class="tna-item">
+                    <span class="tna-label">TNA 2</span>
+                    <div class="percent-input">
+                        <input type="number" class="tna-input" placeholder="50" min="0" max="100" step="0.01">
+                    </div>
+                    <button class="btn btn-danger" onclick="removeTna(this)" title="Eliminar">✕</button>
+                </div>
+                <div class="tna-item">
+                    <span class="tna-label">TNA 3</span>
+                    <div class="percent-input">
+                        <input type="number" class="tna-input" placeholder="55" min="0" max="100" step="0.01">
+                    </div>
+                    <button class="btn btn-danger" onclick="removeTna(this)" title="Eliminar">✕</button>
+                </div>
+            </div>
+            <button class="btn btn-secondary btn-add" onclick="addTna()">+ Agregar TNA</button>
+        </div>
+
+        <button class="btn btn-primary" onclick="calculate()">
+            Calcular
+        </button>
+
+        <div class="card" id="results-card" style="display: none;">
+            <h2 class="card-title">Resultados</h2>
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>TNA</th>
+                        <th id="result-label">Monto Final</th>
+                        <th>Interés Ganado</th>
+                    </tr>
+                </thead>
+                <tbody id="results-body">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card empty-state" id="empty-state">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            <p>Ingresá las tasas TNA y los parámetros para ver la comparación</p>
+        </div>
+
+        <footer class="footer">
+            <p>SimulaTasas © 2026 — Calculadora de tasas para Argentina</p>
+            <p style="margin-top: 8px; font-size: 0.75rem; opacity: 0.6;">Los cálculos son orientativos. No nos hacemos responsables por decisiones tomadas en base a esta herramienta.</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
